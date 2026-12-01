@@ -234,3 +234,67 @@ add_filter( 'woocommerce_single_product_zoom_options', 'reconectar_galeria_zoom_
  */
 remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
 add_action( 'woocommerce_single_product_summary', 'woocommerce_show_product_sale_flash', 4 );
+
+/**
+ * Primeira foto que representa o produto: a destacada, ou a primeira da galeria.
+ *
+ * A loja que envia a foto pelo campo da galeria no formulário do Dokan, e deixa
+ * a imagem principal em branco, grava o produto sem `_thumbnail_id`. A página de
+ * detalhe do WooCommerce recua sozinha para a primeira da galeria
+ * (`ProductMediaGallery`, em `single-product/product-image.php`), e por isso o
+ * defeito não aparece onde a loja confere o próprio produto. Já
+ * `WC_Product::get_image()` só olha a destacada: home, página da loja, catálogo,
+ * carrinho e checkout saíam com o placeholder. Medido em produção: produto 280,
+ * `featured_media = 0`, galeria `[282]`, foto no detalhe e placeholder em toda
+ * listagem.
+ *
+ * @param WC_Product $produto Produto do WooCommerce.
+ * @return int ID do anexo, ou 0 quando o produto não tem foto nenhuma.
+ */
+function reconectar_imagem_do_produto_id( $produto ) {
+	if ( ! $produto instanceof WC_Product ) {
+		return 0;
+	}
+
+	if ( $produto->get_image_id() ) {
+		return (int) $produto->get_image_id();
+	}
+
+	$galeria = $produto->get_gallery_image_ids();
+
+	return $galeria ? (int) reset( $galeria ) : 0;
+}
+
+/**
+ * Leva o recuo da galeria às listagens que passam por `get_image()`.
+ *
+ * Filtro sobre a saída, e não sobre `woocommerce_product_get_image_id`: mudar o
+ * ID faria a página de detalhe exibir a mesma foto duas vezes — como principal
+ * e de novo entre as miniaturas da galeria —, porque o template percorre a
+ * galeria inteira depois da principal.
+ *
+ * @param string     $imagem      HTML já montado pelo WooCommerce.
+ * @param WC_Product $produto     Produto.
+ * @param string     $tamanho     Tamanho pedido.
+ * @param array      $atributos   Atributos pedidos para o `<img>`.
+ * @param bool       $placeholder Se o chamador aceita o placeholder.
+ * @return string
+ */
+function reconectar_imagem_do_produto_pela_galeria( $imagem, $produto, $tamanho, $atributos, $placeholder ) {
+	if ( ! $produto instanceof WC_Product || $produto->get_image_id() || $produto->get_parent_id() ) {
+		return $imagem;
+	}
+
+	$anexo_id = reconectar_imagem_do_produto_id( $produto );
+
+	if ( ! $anexo_id ) {
+		return $imagem;
+	}
+
+	$alt        = get_post_meta( $anexo_id, '_wp_attachment_image_alt', true );
+	$atributos  = wp_parse_args( (array) $atributos, array( 'alt' => $alt ? $alt : $produto->get_name() ) );
+	$da_galeria = wp_get_attachment_image( $anexo_id, $tamanho, false, $atributos );
+
+	return $da_galeria ? $da_galeria : $imagem;
+}
+add_filter( 'woocommerce_product_get_image', 'reconectar_imagem_do_produto_pela_galeria', 10, 5 );
