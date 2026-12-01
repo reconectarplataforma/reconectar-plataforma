@@ -676,6 +676,28 @@ sem aviso — a mesma forma do `wc_get_orders()`, só que pelo lado do vazio em 
 do banco inteiro. `meta_query` com `orderby` explícito escapa da troca; veja
 `Reconectar_Servicos::termos()`.
 
+### Foto só na galeria: o detalhe mostra, as listagens não
+
+O formulário de produto do Dokan tem dois campos de foto, e a loja que usa só o
+da galeria grava o produto **sem** `_thumbnail_id`. O detalhe do WooCommerce
+recua sozinho para a primeira foto da galeria (`ProductMediaGallery`, em
+`single-product/product-image.php`); `WC_Product::get_image()` não recua, e é
+ele que desenha home, página da loja, catálogo, carrinho e checkout. O
+`get_the_post_thumbnail_url()` também não.
+
+O sintoma é seletivo do jeito que engana: a loja abre o próprio produto, vê a
+foto, e só o comprador encontra o placeholder. Medido em produção: produto 280
+com foto no detalhe e placeholder em toda listagem. A Store API também não
+acusa, porque o `images` dela junta destacada **e** galeria. Quem acusa é
+`featured_media` em `/wp-json/wp/v2/product/<id>`, que saiu `0`.
+
+O recuo está em `reconectar_imagem_do_produto_id()` e no filtro
+`woocommerce_product_get_image`, em `inc/marketplace/produto.php`. O filtro age
+sobre o HTML, **não** sobre `woocommerce_product_get_image_id`: trocar o ID faria
+o detalhe exibir a mesma foto duas vezes, como principal e de novo entre as
+miniaturas. Código novo que precise da foto de um produto passa por aquela
+função, nunca por `get_post_thumbnail_id()`.
+
 ### O e-mail de pedido novo do Dokan não dispara `woocommerce_email_order_details`
 
 `emails/vendor-new-order.php` do Dokan monta a tabela à mão e só dispara
