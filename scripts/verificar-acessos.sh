@@ -1814,6 +1814,34 @@ else
   echo "  --    banco fora de alcance (sem Docker Compose, ou BASE fora de localhost); escrita da Incubadora não verificada"
 fi
 
+# Não é RBAC, e entra aqui porque este é o verificador que se roda antes de
+# dar algo por pronto. `verificar-pix.php` confere o BR Code e o QR Code contra
+# fontes externas — payload do BACEN, tabelas da ISO/IEC 18004 —, e não contra o
+# próprio codificador: foi a leitura pela norma que achou o formato espelhado,
+# que a ida e volta pelo mesmo código dava por certo. Só leitura, sem usuário.
+echo "PIX e QR Code por WP-CLI"
+if banco_alcancavel; then
+  saida="$(cd "$RAIZ_PROJETO" && docker compose run --rm wpcli wp eval-file /var/www/scripts/verificar-pix.php 2>/dev/null | grep "^::" | sed "s/^:://" | tr -d "\r")"
+  if [ -z "$saida" ]; then
+    saida="FALHA verificar-pix-sem-resposta"
+  fi
+
+  while IFS=" " read -r estado rotulo; do
+    [ -z "$estado" ] && continue
+    total=$((total + 1))
+    if [ "$estado" = "ok" ]; then
+      [ "$verboso" = "sim" ] && echo "  ok    $rotulo"
+    else
+      echo "  FALHA $rotulo"
+      falhas=$((falhas + 1))
+    fi
+  done <<FIM
+$saida
+FIM
+else
+  echo "  --    banco fora de alcance (sem Docker Compose, ou BASE fora de localhost); PIX não verificado"
+fi
+
 echo
 if [ "$falhas" -eq 0 ]; then
   echo "$total casos, nenhuma falha."

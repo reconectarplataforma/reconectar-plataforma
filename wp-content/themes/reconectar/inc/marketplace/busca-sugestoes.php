@@ -186,7 +186,9 @@ function reconectar_sugerir_produtos( $termo ) {
 			'url'    => get_permalink( $post ),
 			'preco'  => reconectar_preco_em_texto( $produto ),
 			'loja'   => reconectar_nome_da_loja_do_produto( (int) $post->post_author ),
-			'imagem' => (string) get_the_post_thumbnail_url( $post, 'thumbnail' ),
+			// Pelo produto, não por `get_the_post_thumbnail_url()`: este ignora a
+			// foto enviada só na galeria. Veja `reconectar_imagem_do_produto_id()`.
+			'imagem' => (string) wp_get_attachment_image_url( reconectar_imagem_do_produto_id( $produto ), 'thumbnail' ),
 		);
 	}
 
