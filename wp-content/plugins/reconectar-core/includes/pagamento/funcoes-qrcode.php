@@ -819,8 +819,17 @@ function reconectar_qr_matriz( $texto ) {
 
 		$bits = reconectar_qr_bits_de_formato( $mascara );
 
+		/*
+		 * A tabela de posições está na ordem da **cadeia**: o índice 0 é o bit
+		 * mais significativo, em `( 8, 0 )` e em `( $lado - 1, 8 )`. Ler o bit
+		 * `$indice` a partir do menos significativo gravava o formato espelhado,
+		 * e o leitor encontrava uma combinação que não é formato nenhum. Nada
+		 * aqui acusava: as duas cópias concordavam entre si, e a máscara
+		 * aplicada era a declarada. Quem pegou foi ler a matriz pelas posições
+		 * da ISO/IEC 18004 em `scripts/verificar-pix.php`.
+		 */
 		foreach ( $posicoes as $indice => $par ) {
-			$valor = ( $bits >> $indice ) & 1;
+			$valor = ( $bits >> ( 14 - $indice ) ) & 1;
 
 			$candidata[ $par[0] ][ $par[1] ] = $valor;
 			$candidata[ $par[2] ][ $par[3] ] = $valor;

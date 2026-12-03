@@ -49,6 +49,7 @@ aconteceu neste repositório, e vários custaram horas.
 | `…/includes/incubadora/` | os templates da Incubadora |
 | `…/assets/vendor/tinymce/8.9.2/` | o editor da Incubadora, vendorizado; origem e licença no `LEIAME.md` |
 | `scripts/verificar-incubadora.php` | operações da Incubadora por WP-CLI, chamado pelo `verificar-acessos.sh` |
+| `scripts/verificar-pix.php` | BR Code e QR Code contra o BACEN e a ISO/IEC 18004, chamado pelo `verificar-acessos.sh` |
 | `wp-content/themes/reconectar/bbpress/` | overrides de template do fórum |
 | `wp-content/themes/reconectar/inc/forum/` | consultas, componentes e telas do Q&A; o menu "Moderar" no próprio tópico está em `reconectar_forum_moderacao()` |
 | `wp-content/themes/reconectar/buddypress/` | overrides do Nouveau: feed em três colunas, perfil com capa |
@@ -90,8 +91,9 @@ Apaga só os dados de demonstração, preservando a instalação.
 ./scripts/verificar-acessos.sh
 ```
 
-512 casos de permissão, nos cinco perfis: a maior parte por HTTP, e as
-operações da Incubadora por `scripts/verificar-incubadora.php`, que ele chama.
+628 casos: 512 de permissão, nos cinco perfis — a maior parte por HTTP, e as
+operações da Incubadora por `scripts/verificar-incubadora.php` —, e 116 do PIX e
+do QR Code por `scripts/verificar-pix.php`. Os dois scripts são chamados por ele.
 Sai com status 1 se algum falhar. **Rode depois de mexer em qualquer coisa de
 RBAC** — as travas não têm teste automatizado além deste.
 
@@ -417,6 +419,14 @@ fonte de verdade; sem ela a verificação mede a si mesma.
 Os números que fecham, para quem for mexer: V1 208 livres = 208 bits + 0 resto;
 V2 359 = 352 + 7; V7 1568 = 1568 + 0; V14 4651 = 4648 + 3; V15 5243 = 5240 + 3.
 O BR Code real de uma loja sai em **V8**, 49×49 módulos.
+
+E a segunda fonte achou um defeito que a primeira correção deixou passar: a
+tabela de `reconectar_qr_posicoes_de_formato()` está na ordem da **cadeia** — o
+índice 0 é o bit mais significativo —, e `reconectar_qr_matriz()` gravava o bit
+`$indice` a partir do menos significativo. O formato saía espelhado em toda
+matriz, as duas cópias concordando entre si e a máscara aplicada igual à
+declarada. Lido pelas posições da norma, dava `001111100111101`, que não é
+formato nenhum. `scripts/verificar-pix.php` lê assim, e não pelo codec.
 
 ### Gerador de Reed-Solomon com as duas linhas trocadas sai recíproco
 

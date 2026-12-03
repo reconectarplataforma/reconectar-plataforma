@@ -125,7 +125,15 @@ function reconectar_pix_br_code( $chave, $nome, $cidade, $valor = 0, $txid = '' 
 	$nome   = reconectar_pix_texto_ascii( $nome, 25 );
 	$cidade = reconectar_pix_texto_ascii( $cidade, 15 );
 
-	if ( '' === $chave || '' === $nome || '' === $cidade ) {
+	/*
+	 * O padrão do BACEN limita a chave a 77 caracteres, e o limite não é de
+	 * cortesia: o campo 26 leva a GUI (18 bytes) mais a chave com cabeçalho, e
+	 * acima de 77 ele passa de 99 bytes. O `%02d` de `reconectar_pix_campo()`
+	 * imprime então três dígitos de tamanho, o TLV inteiro desalinha, e o CRC
+	 * continua válido — o código sai com cara de certo e nenhum banco o lê.
+	 * Cortar a chave pagaria outra pessoa; recusar é o único caminho.
+	 */
+	if ( '' === $chave || '' === $nome || '' === $cidade || strlen( $chave ) > 77 ) {
 		return '';
 	}
 
