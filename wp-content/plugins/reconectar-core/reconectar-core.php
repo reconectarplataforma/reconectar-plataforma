@@ -102,6 +102,12 @@ require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-avaliacoes-penden
 // O menu do painel da loja aponta para a comunidade e a Incubadora, e a
 // navegação do site deixa de apontar para elas quando quem navega é a loja.
 require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-navegacao-da-loja.php';
+// Título e `<h1>` de cada aba do painel da loja (WCAG 2.4.2 e 2.4.6).
+require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-titulos-do-painel.php';
+// Rótulos dos campos na lista e no cadastro de produtos (WCAG 1.3.1, 3.3.2, 4.1.2).
+require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-rotulos-de-produtos.php';
+// Esc nas dicas e teclado no seletor de categoria do painel (WCAG 1.4.13, 2.1.1).
+require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-teclado-do-painel.php';
 // A Visão geral do painel da loja: indicadores de marketplace que esta
 // plataforma, sem comissão, sempre zeraria.
 require_once RECONECTAR_CORE_PATH . 'includes/class-reconectar-visao-geral-da-loja.php';
@@ -162,6 +168,9 @@ function reconectar_core_init() {
 	Reconectar_Servicos::init();
 	Reconectar_Avaliacoes_Pendentes::init();
 	Reconectar_Navegacao_Da_Loja::init();
+	Reconectar_Titulos_Do_Painel::init();
+	Reconectar_Rotulos_De_Produtos::init();
+	Reconectar_Teclado_Do_Painel::init();
 	Reconectar_Visao_Geral_Da_Loja::init();
 	Reconectar_Modulos::init();
 	Reconectar_Painel_Gestao::init();

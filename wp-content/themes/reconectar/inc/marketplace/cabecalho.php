@@ -69,6 +69,11 @@ function reconectar_resumo_do_carrinho() {
 
 			<span class="rc-carrinho__texto">
 				<span class="rc-carrinho__total"><?php echo wp_kses_post( $total ); ?></span>
+				<?php
+				// Sem a vírgula oculta, o leitor lia preço e contagem como um
+				// número só: "R$ 38,002 itens" (auditoria WCAG, dezembro de 2026).
+				?>
+				<span class="screen-reader-text">, </span>
 				<span class="rc-carrinho__itens">
 					<?php
 					/*

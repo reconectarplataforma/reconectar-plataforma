@@ -223,7 +223,12 @@
 	padding: 0.25rem 0;
 }
 
+/* `appearance: auto` porque, nas telas com a moldura do painel do Dokan, o
+   Tailwind dele põe `appearance: none` em todo `[type="radio"]` e o rádio some:
+   sobra o texto e o botão "Votar", sem o controle (WCAG 1.4.11). Mesma
+   especificidade, (0,1,0); este arquivo carrega depois e vence. */
 .rc-enquete__radio {
+	appearance: auto;
 	grid-column: 1;
 	margin: 0;
 	width: 18px;

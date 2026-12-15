@@ -154,9 +154,21 @@ add_action( 'wp', 'reconectar_ajustar_cabecalho_da_pergunta' );
  * Restrito a quem ainda não entrou — `is_account_page()` responde verdadeiro
  * também no painel do cliente, onde "Minha conta" é o único título e precisa
  * continuar de pé.
+ *
+ * Fora também o endpoint `lost-password`: lá o formulário do WooCommerce não
+ * traz cabeçalho próprio, e o `<h1>` do tema pai é o único da página — com o
+ * título que o WooCommerce troca pelo do endpoint ("Senha perdida"). A
+ * auditoria WCAG de dezembro de 2026 encontrou a tela sem nenhum `<h1>`
+ * justamente porque esta função o removia ali também (2.4.6).
+ *
+ * @return void
  */
 function reconectar_remover_titulo_da_tela_de_acesso() {
 	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() || is_user_logged_in() ) {
+		return;
+	}
+
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'lost-password' ) ) {
 		return;
 	}
 

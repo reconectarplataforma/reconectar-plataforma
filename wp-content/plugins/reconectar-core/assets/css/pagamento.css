@@ -161,8 +161,9 @@
 	min-height: 1.4em;
 }
 
-/* #CF6442 sobre branco mede 4,51:1 — passa raspando no 4,5:1 do critério 1.4.3,
-   e é por isso que o alerta não usa nenhum tom mais claro que ele.
+/* #CF6442 sobre branco mede 3,78:1 e reprova o 1.4.3 — a conta antiga, de
+   4,51:1, estava errada, e a auditoria de dezembro de 2026 mediu o alerta abaixo
+   do mínimo. Por isso o tom de texto da secundária, #B4502F (5,09:1).
 
    Este é o único seletor do arquivo que não pode depender dos tokens `--rc-pg-*`:
    `payment_fields()` imprime o alerta **irmão** do bloco, dentro da `.payment_box`
@@ -174,7 +175,7 @@
 .rc-pagamento__alerta {
 	font-size: var( --rc-fonte-sm, 0.875rem );
 	line-height: var( --rc-entrelinha-compacta, 1.4 );
-	color: var( --reconectar-cor-secundaria, #CF6442 );
+	color: var( --reconectar-cor-secundaria-texto, #B4502F );
 	margin: 0.5rem 0 0;
 }
 

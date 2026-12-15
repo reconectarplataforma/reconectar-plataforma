@@ -267,9 +267,60 @@
 		} );
 	}
 
+	/**
+	 * Leva o foco ao aviso da última ação, quando a tela chega com um.
+	 *
+	 * O motivo está no PHPDoc de `Reconectar_Painel_Empresas::aviso()`: aviso
+	 * impresso no carregamento não é anunciado sem foco. Só o primeiro, e só se
+	 * nada mais recebeu foco antes — um `autofocus` do formulário vence.
+	 *
+	 * Não basta chamar `focus()` no `DOMContentLoaded`. Na moldura do painel da
+	 * loja, o `style.css` do Dokan mantém o `.dokan-dashboard-content` em
+	 * `display: none` até o React remontar o layout (ver
+	 * `Reconectar_Navegacao_Da_Loja::classes_do_corpo()`), e `focus()` num
+	 * elemento sem caixa é ignorado em silêncio — medido: a chamada acontecia e o
+	 * foco ficava no `<body>`. Por isso a tentativa se repete a cada quadro até o
+	 * aviso ter caixa, com prazo: se o React não montar, desistir é melhor que
+	 * roubar o foco segundos depois, com o usuário já navegando.
+	 *
+	 * @return void
+	 */
+	function focarAviso() {
+		var prazo = Date.now() + 3000;
+
+		/**
+		 * Uma tentativa; reagenda a próxima enquanto o aviso não tem caixa.
+		 *
+		 * O aviso é procurado de novo a cada vez porque o React pode trocar o nó
+		 * ao remontar a moldura.
+		 *
+		 * @return void
+		 */
+		function tentar() {
+			var aviso = document.querySelector( '[data-rc-focar-aviso]' );
+
+			if ( ! aviso || ( document.activeElement && document.activeElement !== document.body ) ) {
+				return;
+			}
+
+			if ( aviso.getClientRects().length ) {
+				aviso.focus();
+				return;
+			}
+
+			if ( Date.now() < prazo ) {
+				window.requestAnimationFrame( tentar );
+			}
+		}
+
+		tentar();
+	}
+
 	if ( 'loading' === document.readyState ) {
 		document.addEventListener( 'DOMContentLoaded', iniciar );
+		document.addEventListener( 'DOMContentLoaded', focarAviso );
 	} else {
 		iniciar();
+		focarAviso();
 	}
 } )();

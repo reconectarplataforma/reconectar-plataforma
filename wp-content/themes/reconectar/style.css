@@ -14,6 +14,16 @@ Text Domain: reconectar
   --reconectar-cor-secundaria: #CF6442;
   --reconectar-cor-destaque: #F1BF3D;
   --reconectar-cor-institucional: #663191;
+
+  /* Tons das cores da marca para quando elas carregam texto. O #31BEB1 mede
+     2,30:1 sobre branco e o #CF6442, 3,78:1: os dois reprovam o critério 1.4.3
+     da WCAG 2.1 em link, em botão com texto branco e no contorno de foco (1.4.11
+     pede 3:1). A auditoria de dezembro de 2026 achou o próprio "Finalizar
+     compra" em 2,29:1. Os tons originais continuam valendo para superfície,
+     faixa e ícone decorativo; tudo o que se lê passa por estes.
+     Medidas sobre branco: #1C7F76 dá 4,83:1 e #B4502F, 5,09:1. */
+  --reconectar-cor-primaria-texto: #1C7F76;
+  --reconectar-cor-secundaria-texto: #B4502F;
 }
 
 body {
@@ -54,12 +64,12 @@ h6 {
 }
 
 a {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 a:hover,
 a:focus {
-  color: var(--reconectar-cor-secundaria);
+  color: var(--reconectar-cor-secundaria-texto);
 }
 
 .woocommerce a.button,
@@ -67,7 +77,7 @@ a:focus {
 .woocommerce input.button,
 button,
 input[type="submit"] {
-  background-color: var(--reconectar-cor-primaria);
+  background-color: var(--reconectar-cor-primaria-texto);
   color: #fff;
   border: none;
 }
@@ -77,7 +87,7 @@ input[type="submit"] {
 .woocommerce input.button:hover,
 button:hover,
 input[type="submit"]:hover {
-  background-color: var(--reconectar-cor-secundaria);
+  background-color: var(--reconectar-cor-secundaria-texto);
 }
 
 .site-branding img {

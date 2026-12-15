@@ -45,6 +45,9 @@ relato completo, em `docs/ARMADILHAS.md`.
 | `…/includes/class-reconectar-servicos.php` | serviços no mercado: preço "A combinar", solicitação sem pagamento, resposta da loja |
 | `…/includes/class-reconectar-privacidade.php` | apagador e exportador nas ferramentas de privacidade do núcleo: votos, comentários da Incubadora, rastros do fórum, login social, loja |
 | `…/includes/class-reconectar-email.php` | SMTP por variável de ambiente, logo e acentos da marca nos e-mails, embrulho dos de texto puro |
+| `…/includes/class-reconectar-titulos-do-painel.php` | `<title>` e `<h1>` por aba do painel da loja; nomes em português da barra React (`assets/js/barra-do-painel.js`) |
+| `…/includes/class-reconectar-rotulos-de-produtos.php` | rótulos da lista e do cadastro de produtos do Dokan, por `assets/js/rotulos-de-produtos.js` |
+| `…/includes/class-reconectar-teclado-do-painel.php` | Esc nas dicas do Dokan e o seletor de categoria operável pelo teclado, por `assets/js/teclado-do-painel.js` |
 | `…/includes/class-reconectar-migracoes.php` | migrações de dados versionadas (meta e capacidade) |
 | `…/includes/class-reconectar-incubadora*.php` | a Incubadora, wiki interna: rotas, leitura, ações, sanitizador, arquivos, editor, busca, interação (vídeo em destaque, avaliação, comentários) |
 | `…/includes/incubadora/` | os templates da Incubadora |
@@ -185,6 +188,12 @@ nova vai para lá e ganha linha aqui no mesmo commit.
 - **Rótulo e cor de status vêm de `switch` fechado**: status novo entra em `rotulo_no_painel_da_loja()` no mesmo commit.
 - **`get_saved_products_category()` regrava os termos** com uma categoria só: produto criado por código vai numa categoria.
 - **O e-mail de pedido novo da loja não dispara `woocommerce_email_order_details`**: use `_after_order_table`; meça com `pre_wp_mail`.
+- **O Tailwind da barra React apaga o `outline` de foco com `!important` (0,3,0)**: prefixe `.dokan-layout`; meça o `outline-style`, não a cor.
+- **`focus()` na moldura do painel é ignorado até o React montá-la** (`.dokan-dashboard-content` em `display: none`): tente por quadro, com prazo (`focarAviso()`).
+- **As páginas do Dokan guardam um modelo de página que não existe**: `wp post update` grava e sai com 1; título vai por `$wpdb` (`provision.sh`).
+- **"Excluir permanentemente" apaga o produto por GET, sem lixeira**: teste nunca abre link do painel sem excluir `dokan-delete-product`.
+- **O Tailwind do painel põe `appearance: none` em rádio e caixa de seleção** em toda tela com a moldura: o autoral declara `appearance: auto`.
+- **O `hide()` do tooltip do Dokan (Bootstrap 3) não remove a dica com o ponteiro em cima**: grave `hoverState = 'out'` antes (`fecharDicas()`).
 
 ### PIX e QR Code
 

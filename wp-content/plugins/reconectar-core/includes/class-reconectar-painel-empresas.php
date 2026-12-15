@@ -71,6 +71,64 @@ class Reconectar_Painel_Empresas {
 		// redirecionar sem "headers already sent".
 		add_action( 'template_redirect', array( __CLASS__, 'proteger' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enfileirar_assets' ), 40 );
+		add_action( 'wp', array( __CLASS__, 'remover_titulo_do_tema' ) );
+		add_filter( 'document_title_parts', array( __CLASS__, 'titulo_do_documento' ), 20 );
+	}
+
+	/**
+	 * Tira o `<h1>` do Storefront da página-âncora do painel.
+	 *
+	 * O Storefront imprime o título da página ("Painel de Empresas") num
+	 * `<h1 class="entry-title">`, e cada tela do painel imprime o seu logo
+	 * abaixo ("Empresas", "Cadastrar loja"...): dois cabeçalhos de primeiro
+	 * nível, apontados pela auditoria WCAG de dezembro de 2026 (1.3.1 e 2.4.6).
+	 * Sai o do tema, porque o da tela é o que nomeia a tarefa — o mesmo
+	 * critério das funções `reconectar_remover_titulo_*()` do tema.
+	 *
+	 * Fica no plugin, e não no tema, porque é o plugin que sabe qual página é
+	 * a do painel. Sem o Storefront, o `remove_action` simplesmente não acha o
+	 * que remover.
+	 *
+	 * @return void
+	 */
+	public static function remover_titulo_do_tema() {
+		if ( self::eh_a_pagina() ) {
+			remove_action( 'storefront_page', 'storefront_page_header', 10 );
+		}
+	}
+
+	/**
+	 * "<Tela> – Painel de Empresas – <site>".
+	 *
+	 * Sem isto, as seis telas tinham o mesmo `<title>` (WCAG 2.4.2). Os rótulos
+	 * das fichas são genéricos de propósito: o nome da empresa ou da loja já
+	 * está no `<h1>`, e o título da aba do navegador fica no histórico e na
+	 * lista de abas, onde não precisa carregar dado de terceiro.
+	 *
+	 * @param array $partes Partes do título.
+	 * @return array
+	 */
+	public static function titulo_do_documento( $partes ) {
+		if ( ! self::eh_a_pagina() ) {
+			return $partes;
+		}
+
+		$rotulos = array(
+			'lista'        => __( 'Empresas', 'reconectar-core' ),
+			'empresa-nova' => __( 'Cadastrar empresa', 'reconectar-core' ),
+			'empresa'      => __( 'Ficha da empresa', 'reconectar-core' ),
+			'lojas'        => __( 'Lojas', 'reconectar-core' ),
+			'loja-nova'    => __( 'Cadastrar loja', 'reconectar-core' ),
+			'loja'         => __( 'Ficha da loja', 'reconectar-core' ),
+		);
+
+		$tela = self::contexto()['tela'];
+
+		if ( isset( $rotulos[ $tela ] ) ) {
+			$partes['title'] = $rotulos[ $tela ] . ' – ' . __( 'Painel de Empresas', 'reconectar-core' );
+		}
+
+		return $partes;
 	}
 
 	/**
@@ -767,14 +825,14 @@ class Reconectar_Painel_Empresas {
 			'reconectar-painel-empresas',
 			RECONECTAR_CORE_URL . 'assets/css/painel-empresas.css',
 			array( 'reconectar-bootstrap' ),
-			'0.1.0'
+			'0.2.0'
 		);
 
 		wp_enqueue_script(
 			'reconectar-painel-empresas',
 			RECONECTAR_CORE_URL . 'assets/js/painel-empresas.js',
 			array(),
-			'0.1.0',
+			'0.2.0',
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,
@@ -943,6 +1001,14 @@ class Reconectar_Painel_Empresas {
 	/**
 	 * Imprime o aviso da última ação, quando houver.
 	 *
+	 * O aviso chega depois de um redirect, já impresso no carregamento, e uma
+	 * região `role="alert"` que existe desde o início não é anunciada: só a
+	 * mudança dentro dela é. Na auditoria de dezembro de 2026 o Orca carregou a
+	 * tela de nova loja com o erro na página e não disse nada, com o foco no
+	 * `body` (critério 4.1.3). Por isso o aviso é focável (`tabindex="-1"`) e o
+	 * `painel-empresas.js` leva o foco até ele: o leitor lê o texto ao focar, e
+	 * quem enxerga começa a navegação de onde está a mensagem.
+	 *
 	 * @return void
 	 */
 	private static function aviso() {
@@ -967,7 +1033,7 @@ class Reconectar_Painel_Empresas {
 		if ( 'erro' === $codigo ) {
 			$motivo = isset( $_GET['motivo'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_GET['motivo'] ) ) ) : '';
 			printf(
-				'<div class="rc-painel-empresas__aviso rc-painel-empresas__aviso--erro" role="alert">%s</div>',
+				'<div class="rc-painel-empresas__aviso rc-painel-empresas__aviso--erro" role="alert" tabindex="-1" data-rc-focar-aviso>%s</div>',
 				esc_html( '' !== $motivo ? $motivo : __( 'Não foi possível concluir a ação.', 'reconectar-core' ) )
 			);
 			return;
@@ -978,7 +1044,7 @@ class Reconectar_Painel_Empresas {
 		}
 
 		printf(
-			'<div class="rc-painel-empresas__aviso" role="status">%s</div>',
+			'<div class="rc-painel-empresas__aviso" role="status" tabindex="-1" data-rc-focar-aviso>%s</div>',
 			esc_html( $mensagens[ $codigo ] )
 		);
 	}
