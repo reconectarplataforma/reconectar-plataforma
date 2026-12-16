@@ -75,7 +75,7 @@ class Reconectar_Enquete_Flutuante {
 			'reconectar-enquete',
 			RECONECTAR_CORE_URL . 'assets/css/enquete.css',
 			array(),
-			'0.3.0'
+			'0.3.1'
 		);
 
 		wp_enqueue_script(

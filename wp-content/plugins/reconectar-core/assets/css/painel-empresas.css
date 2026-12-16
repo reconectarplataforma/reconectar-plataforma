@@ -268,6 +268,13 @@
 	background: #eefaf8;
 }
 
+/* O aviso recebe foco ao carregar (ver `Reconectar_Painel_Empresas::aviso()`).
+   Contorno próprio em vez do anel do navegador, que some sobre o fundo claro. */
+.rc-painel-empresas__aviso:focus {
+	outline: 2px solid var( --rc-pe-institucional );
+	outline-offset: 2px;
+}
+
 /* Vinho sobre creme: o par atende ao contraste mínimo de 4.5:1 da WCAG 2.1, o
    que a cor secundária da paleta sozinha não faria em texto corrido. */
 .rc-painel-empresas__aviso--erro {

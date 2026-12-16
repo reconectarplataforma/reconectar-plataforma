@@ -199,12 +199,19 @@ class Reconectar_Gateway_Pix extends Reconectar_Gateway_Direto {
 	 * O ícone é decorativo e sai do nome acessível: o texto do botão já diz o
 	 * que ele faz.
 	 *
+	 * A região de retorno sai vazia junto com o botão, e não é criada pelo
+	 * JavaScript no clique. Leitor de tela só acompanha região viva que já
+	 * existia antes da mudança: criada e preenchida no mesmo instante, ela foi
+	 * inserida no DOM e o Orca não disse nada — reprovação no critério 4.1.3,
+	 * achada na auditoria de dezembro de 2026. O `pagamento.js` continua sabendo
+	 * criá-la, para o caso de outro markup chamar o botão sem ela.
+	 *
 	 * @param string $codigo Payload do BR Code.
 	 * @return void
 	 */
 	private static function imprimir_botao_de_copiar( $codigo ) {
 		printf(
-			'<button type="button" class="rc-pagamento__copiar" data-rc-copiar="%1$s">%2$s<span>%3$s</span></button>',
+			'<button type="button" class="rc-pagamento__copiar" data-rc-copiar="%1$s">%2$s<span>%3$s</span></button><p class="rc-pagamento__retorno" role="status" aria-live="polite"></p>',
 			esc_attr( $codigo ),
 			'<svg class="rc-pagamento__copiar-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
 			esc_html__( 'Copiar código PIX', 'reconectar-core' )

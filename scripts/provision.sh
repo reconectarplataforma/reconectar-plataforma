@@ -984,6 +984,41 @@ else
   echo "Título da página de produtos já foi definido."
 fi
 
+echo "== Títulos da conta e do painel da loja =="
+# Mesmo defeito do carrinho e do catálogo, achado pela auditoria WCAG de
+# dezembro de 2026 (2.4.2): o título destas páginas é o `<title>` e o `<h1>` da
+# tela, e elas nascem em inglês. Todas as abas do painel da loja se chamavam
+# "Dashboard", e a conta, "My account". Os IDs saem das opções —
+# `woocommerce_myaccount_page_id` e `dokan_pages` —, nunca do slug, que muda com
+# o idioma da ativação. Só o título de fábrica é trocado: o que o administrador
+# tiver escolhido fica.
+conta_id="$(reconectar_id_de_pagina_do_woo myaccount)"
+if [ -n "$conta_id" ] && printf '%s\n' "My account" "Minha Conta" | grep -qxF "$(wp post get "$conta_id" --field=post_title)"; then
+  wp post update "$conta_id" --post_title="Minha conta"
+else
+  echo "Título da página da conta já foi definido."
+fi
+
+# As páginas do Dokan não passam por `wp post update`: o Dokan as criou com o
+# meta `_wp_page_template` = `templates/vendor-dashboard-full-width.php`, um
+# modelo que nenhuma versão instalada registra mais. O `wp_update_post` valida o
+# modelo de toda página que atualiza, recusa com "Modelo de página inválido" e
+# sai com status 1 — o que, sob `set -e`, derrubaria o provisionamento inteiro
+# (medido; o título até chegava a gravar antes da recusa). O meta fica: na
+# renderização ele já cai no `page.php`, e apagá-lo seria mexer em dado do
+# Dokan sem necessidade. Grava-se só o título, direto na tabela.
+for par in "dashboard:Dashboard:Painel da loja" "my_orders:My Orders:Meus pedidos"; do
+  chave="${par%%:*}"; resto="${par#*:}"; de="${resto%%:*}"; para="${resto#*:}"
+  pagina_id="$(wp option pluck dokan_pages "$chave" 2>/dev/null || true)"
+  case "$pagina_id" in '' | *[!0-9]* ) continue ;; esac
+  if [ "$(wp post get "$pagina_id" --field=post_title 2>/dev/null || true)" = "$de" ]; then
+    wp eval "global \$wpdb; \$wpdb->update( \$wpdb->posts, array( 'post_title' => '$para' ), array( 'ID' => $pagina_id ) ); clean_post_cache( $pagina_id );"
+    echo "Página '$chave' do Dokan renomeada para '$para'."
+  else
+    echo "Página '$chave' do Dokan já tem título próprio."
+  fi
+done
+
 echo "== Menu principal (navegação) =="
 if wp menu list --fields=locations --format=csv | grep -q "primary"; then
   echo "Já existe um menu atribuído ao local 'primary', pulando."
@@ -1197,8 +1232,10 @@ fi
 if [ -n "$(wp widget list reconectar-rodape-3 --format=ids)" ]; then
   echo "Coluna 3 do rodapé já tem conteúdo."
 else
-  loja="$(reconectar_item_de_rodape vendor-onboarding 'Quero vender')"
-  loja+="$(reconectar_item_de_rodape dashboard 'Painel da loja')"
+  # Sem "Quero vender": ele apontava para `/vendor-onboarding/`, que fica em
+  # rascunho porque o autocadastro de loja está fechado. Quem abre loja é o
+  # Administrador; o link legado sai em `reparar-rodape.php`.
+  loja="$(reconectar_item_de_rodape dashboard 'Painel da loja')"
   loja+="$(reconectar_item_de_rodape_do_woo myaccount 'Minha conta')"
   loja+="$(reconectar_item_de_rodape my-orders 'Meus pedidos')"
 

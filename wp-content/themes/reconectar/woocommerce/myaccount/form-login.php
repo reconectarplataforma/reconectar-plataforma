@@ -56,8 +56,29 @@ do_action( 'woocommerce_before_customer_login_form' );
 	?>
 	<div class="rc-login__arte" aria-hidden="true">
 		<div class="rc-login__arte-conteudo">
-			<?php if ( has_custom_logo() ) : ?>
-				<?php the_custom_logo(); ?>
+			<?php
+			/*
+			 * A imagem da logo, e não `the_custom_logo()`: esta devolve a logo
+			 * dentro de um link para a home, e um link é focável. Dentro de
+			 * `aria-hidden` ele recebia o Tab e o leitor de tela não dizia nada —
+			 * a auditoria WCAG de dezembro de 2026 achou o foco "num ponto que não
+			 * existe" (4.1.2). A logo com link já está no cabeçalho; aqui ela é
+			 * só enfeite, daí o `alt` vazio.
+			 */
+			$reconectar_logo = (int) get_theme_mod( 'custom_logo' );
+			?>
+			<?php if ( $reconectar_logo && wp_attachment_is_image( $reconectar_logo ) ) : ?>
+				<?php
+				echo wp_get_attachment_image(
+					$reconectar_logo,
+					'full',
+					false,
+					array(
+						'class' => 'custom-logo',
+						'alt'   => '',
+					)
+				);
+				?>
 			<?php else : ?>
 				<p class="rc-login__marca"><?php bloginfo( 'name' ); ?></p>
 			<?php endif; ?>

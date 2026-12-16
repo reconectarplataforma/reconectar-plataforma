@@ -80,6 +80,25 @@
 		return aviso;
 	}
 
+	/**
+	 * Troca o texto da região viva de modo que o leitor de tela anuncie.
+	 *
+	 * Gravar o mesmo texto de novo não muda o DOM, e região viva só fala quando
+	 * muda: no segundo toque em "Copiar", quem usa leitor não ouviria nada e
+	 * ficaria sem saber se copiou. Esvaziar primeiro e preencher no quadro
+	 * seguinte garante uma mudança a cada toque.
+	 *
+	 * @param {HTMLElement} aviso Região `role="status"`.
+	 * @param {string}      texto Mensagem a anunciar.
+	 * @return {void}
+	 */
+	function anunciar( aviso, texto ) {
+		aviso.textContent = '';
+		window.setTimeout( function () {
+			aviso.textContent = texto;
+		}, 100 );
+	}
+
 	document.addEventListener( 'click', function ( evento ) {
 		var botao = evento.target.closest( '.rc-pagamento__copiar' );
 
@@ -95,10 +114,10 @@
 
 		copiar( codigo ).then(
 			function () {
-				avisoDe( botao ).textContent = textos.copiado || '';
+				anunciar( avisoDe( botao ), textos.copiado || '' );
 			},
 			function () {
-				avisoDe( botao ).textContent = textos.falhou || '';
+				anunciar( avisoDe( botao ), textos.falhou || '' );
 			}
 		);
 	} );

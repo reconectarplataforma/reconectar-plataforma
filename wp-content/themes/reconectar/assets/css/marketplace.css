@@ -17,6 +17,13 @@
   --rc-superficie: #ffffff;
   --rc-fundo: #f7f7f8;
   --rc-borda: #e4e4e7;
+  /* Contorno de campo e de botão sem fundo próprio. O --rc-borda acima mede
+     1,27:1 sobre branco: serve a cartão e divisória, que são decoração, mas
+     não ao limite de um campo, que o critério 1.4.11 da WCAG 2.1 quer a 3:1 do
+     que o cerca. #8a8a8a mede 3,45:1 sobre branco, 3,22:1 sobre --rc-fundo e
+     3,08:1 sobre o #f2f2f2 com que o Storefront pinta os campos — o mais claro
+     que passa nos três. Já era o cinza do `.rc-editar-conta`. */
+  --rc-borda-campo: #8a8a8a;
   /* Os dois no mesmo cinza, e isto não é descuido: #767676 é o cinza mais claro
      que ainda atinge 4,5:1 sobre branco, e #717171 está a cinco pontos dele —
      não existe espaço para um "suave" mais claro que este e ainda conforme. A
@@ -290,7 +297,7 @@
    saiu do markup. */
 .rc-busca .rc-busca__campo {
   background: var(--rc-fundo);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: 999px;
   color: var(--rc-texto);
   padding: 10px 16px 10px 44px;
@@ -326,14 +333,14 @@
 }
 
 .rc-busca__enviar:hover {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 /* O botão passou a ser focável quando deixou de ser um `<span>` decorativo, e o
    reset do tema pai remove o contorno padrão do navegador. */
 .rc-busca__enviar:focus-visible {
-  color: var(--reconectar-cor-primaria);
-  outline: 2px solid var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -668,7 +675,7 @@
 
 .rc-menu__lista a:hover,
 .rc-menu__lista .current-menu-item > a {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 /* A partir do tablet o menu deixa de ser colapsável: o `<summary>` some e a
@@ -1058,7 +1065,7 @@
 
 .rc-carrossel.is-interativo .rc-carrossel__seta:hover:not(:disabled) {
   border-color: var(--reconectar-cor-primaria);
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 .rc-carrossel.is-interativo .rc-carrossel__seta:disabled {
@@ -1128,7 +1135,7 @@
 }
 
 .rc-carrossel__faixa:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 4px;
 }
 
@@ -1234,7 +1241,7 @@
 /* Categoria sem imagem cadastrada mostra a inicial em um círculo colorido, e não
    um espaço vazio: a faixa fica alinhada e o lugar continua clicável. */
 .rc-card-categoria__inicial {
-  background: var(--reconectar-cor-primaria);
+  background: var(--reconectar-cor-primaria-texto);
   color: #ffffff;
   font-size: var(--rc-fonte-xl);
   font-weight: 600;
@@ -1414,7 +1421,7 @@
 }
 
 .rc-card-loja__taxa--gratis {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
   font-weight: 600;
 }
 
@@ -1736,14 +1743,14 @@
 .rc-filtros__limpar:focus-visible {
   border-color: var(--reconectar-cor-primaria);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
   transform: translateY(-2px);
 }
 
 /* Filtro ativo muda fundo, borda e peso da fonte — três sinais além da cor,
    pelo mesmo motivo do município selecionado. */
 .rc-pilula--ativa {
-  background: var(--reconectar-cor-primaria);
+  background: var(--reconectar-cor-primaria-texto);
   border-color: var(--reconectar-cor-primaria);
   color: #ffffff;
   font-weight: 600;
@@ -2097,7 +2104,7 @@
    e o texto digitado passaria por baixo da lupa. */
 .rc-busca-filtro .rc-busca-filtro__campo {
   background: var(--rc-fundo);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: 999px;
   color: var(--rc-texto);
   padding: 10px 16px 10px 44px;
@@ -2130,12 +2137,12 @@
 }
 
 .rc-busca-filtro__botao:hover {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 .rc-busca-filtro__botao:focus-visible {
-  color: var(--reconectar-cor-primaria);
-  outline: 2px solid var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -2225,7 +2232,7 @@
 /* O contorno de foco fica no `<article>`, e não no `<a>`: o link é o cartão
    inteiro, e um contorno no elemento interno recortaria a borda arredondada. */
 .rc-produto-linha:focus-within {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -2342,7 +2349,7 @@
 .rc-loja__contato-formulario input[type="text"],
 .rc-loja__contato-formulario input[type="email"],
 .rc-loja__contato-formulario textarea {
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   margin-bottom: 8px;
   width: 100%;
@@ -2360,7 +2367,7 @@
    ========================================================================== */
 
 .rc-botao {
-  background: var(--reconectar-cor-secundaria);
+  background: var(--reconectar-cor-secundaria-texto);
   border-radius: var(--rc-raio);
   color: #ffffff;
   display: inline-block;
@@ -2425,7 +2432,7 @@
 }
 
 .rc-rodape__bloco a:hover {
-  color: var(--reconectar-cor-primaria);
+  color: var(--reconectar-cor-primaria-texto);
 }
 
 .rc-rodape__legal {
@@ -2619,7 +2626,7 @@
 
 .rc-login button.rc-login__botao--secundario {
   background: var(--rc-superficie);
-  border: 2px solid var(--rc-borda);
+  border: 2px solid var(--rc-borda-campo);
   color: var(--rc-texto);
   margin-bottom: 12px;
 }
@@ -2897,7 +2904,7 @@
 }
 
 .rc-forum__busca:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -3464,7 +3471,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: 999px;
   background: var(--rc-superficie);
   color: var(--rc-texto);
@@ -3700,7 +3707,7 @@
   height: auto;
   min-height: 44px;
   margin: 0;
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   background-color: var(--rc-superficie);
   box-shadow: none;
@@ -3725,7 +3732,7 @@
 }
 
 #bbpress-forums .rc-forum-form .bbp-form .rc-forum-form__entrada:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -3757,7 +3764,7 @@
 
 #bbpress-forums .rc-forum-form .wp-editor-container {
   overflow: hidden;
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   background: var(--rc-superficie);
   line-height: normal;
@@ -3770,7 +3777,7 @@
 /* O foco é do `textarea`, mas o anel vai no contêiner: no próprio campo ele
    ficaria entre a barra e o texto, cortado pelo `overflow: hidden`. */
 #bbpress-forums .rc-forum-form .wp-editor-container:focus-within {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -3803,7 +3810,7 @@
 }
 
 #bbpress-forums .rc-forum-form div.bbp-the-content-wrapper input[type="button"]:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 0;
 }
 
@@ -3899,7 +3906,7 @@
 }
 
 .rc-tags:focus-within {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -3962,7 +3969,7 @@
 }
 
 .rc-tags .rc-tags__remover:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: -2px;
 }
 
@@ -4418,7 +4425,7 @@
    240px. */
 .rc-catalogo__numero.rc-catalogo__numero {
   background: var(--rc-superficie);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: 6px;
   box-sizing: border-box;
   font-family: inherit;
@@ -4507,7 +4514,7 @@
 
 .woocommerce .rc-paginacao ul.page-numbers li .page-numbers:focus-visible,
 .woocommerce-page .rc-paginacao ul.page-numbers li .page-numbers:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -4537,7 +4544,7 @@
 .woocommerce-page .woocommerce-ordering select.orderby {
   appearance: none;
   background-color: var(--rc-superficie);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   color: var(--rc-texto-sobre-destaque);
   cursor: pointer;
@@ -4585,7 +4592,7 @@
 .rc-forum__select:focus-visible,
 .woocommerce .woocommerce-ordering select.orderby:focus-visible,
 .woocommerce-page .woocommerce-ordering select.orderby:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -4960,7 +4967,7 @@
    com o dedo, numa tela onde errar o alvo altera a conta do pedido. */
 .woocommerce-cart .woocommerce-cart-form table.cart.cart .quantity .qty.qty {
   background: var(--rc-superficie);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   color: var(--rc-texto);
   font-size: var(--rc-fonte-base);
@@ -4984,7 +4991,7 @@
   align-items: center;
   background: var(--rc-fundo);
   border-radius: 50%;
-  color: var(--reconectar-cor-secundaria, #cf6442);
+  color: var(--reconectar-cor-secundaria-texto);
   display: inline-flex;
   font-size: var(--rc-fonte-lg);
   height: 36px;
@@ -4995,7 +5002,7 @@
 }
 
 .woocommerce-cart .woocommerce-cart-form table.cart.cart td.product-remove .remove.remove:hover {
-  background: var(--reconectar-cor-secundaria, #cf6442);
+  background: var(--reconectar-cor-secundaria-texto);
   color: var(--rc-superficie);
 }
 
@@ -5023,7 +5030,7 @@
 
 .woocommerce-cart .woocommerce-cart-form table.cart.cart td.actions .coupon .input-text.input-text {
   background: var(--rc-superficie);
-  border: 1px solid var(--rc-borda);
+  border: 1px solid var(--rc-borda-campo);
   border-radius: var(--rc-raio);
   color: var(--rc-texto);
   font-size: var(--rc-fonte-base);
@@ -5545,7 +5552,7 @@
 
 .rc-checkout .rc-checkout__mais-gatilho:focus-visible,
 .rc-checkout .rc-checkout__loja-resumo:focus-visible {
-  outline: 2px solid var(--reconectar-cor-primaria, #31beb1);
+  outline: 2px solid var(--reconectar-cor-primaria-texto);
   outline-offset: 2px;
 }
 
@@ -5726,7 +5733,7 @@
  * isso que ele pode usar a primária, que como **texto** reprovaria.
  */
 .rc-checkout .rc-meio-icone {
-  color: var(--reconectar-cor-primaria, #31BEB1);
+  color: var(--reconectar-cor-primaria-texto);
   display: block;
   height: 32px;
   max-width: 32px;
@@ -5738,7 +5745,7 @@
 }
 
 .rc-checkout .rc-meio-icone--combinar {
-  color: var(--reconectar-cor-secundaria, #CF6442);
+  color: var(--reconectar-cor-secundaria-texto);
 }
 
 .rc-checkout .rc-checkout__meio-nome {
@@ -6419,4 +6426,170 @@
   .rc-editar-conta__campos {
     grid-template-columns: minmax( 0, 1fr );
   }
+}
+
+/* ==========================================================================
+   Painel da loja (Dokan): foco visível na barra lateral
+   ==========================================================================
+   A barra lateral do painel é React do Dokan, com Tailwind, e cada link leva
+   `focus:!outline-none`: a regra sai com `!important` e apaga o contorno do
+   navegador. Sem fundo nem sombra no foco, quem navegava por teclado não sabia
+   em que item estava — reprovação no critério 2.4.7 da WCAG 2.1, achada na
+   auditoria de dezembro de 2026.
+
+   O `!important` aqui só existe para vencer o do Tailwind. Os dois têm
+   `!important`, então decide a especificidade: o utilitário do Dokan é
+   `:is(.pui-root,.dokan-layout) .focus\:\!outline-none:focus` (0,3,0), e por
+   isso o `.dokan-layout` na frente, que leva este seletor a 0,3,1. Sem ele a cor
+   chegava, mas o `outline-style` continuava `none`. O contorno é branco porque o
+   fundo da barra é o roxo do Dokan, #7047eb: branco sobre ele mede ~5:1, acima
+   dos 3:1 do 1.4.11. O deslocamento negativo põe o contorno para dentro do
+   link, porque a lista rola num contêiner com `overflow-y: auto`, que cortaria
+   um contorno desenhado do lado de fora. */
+.dokan-layout .dokan-frontend-sidebar a:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Contraste dos selos, avisos e preços de Dokan, Woo e Storefront
+ * (WCAG 2.1, 1.4.3 e 1.4.1).
+ *
+ * A auditoria de dezembro de 2026 mediu, com axe e à mão, estes pares abaixo
+ * de 4,5:1: selo verde do Dokan (#fff sobre #22AD5C, 2,91:1), selo amarelo
+ * (#fff sobre #FBBF24, 1,66:1), "Em estoque" da lista de produtos (#7ad03a,
+ * 1,89:1), preços riscado e promocional da mesma lista (3,61 e 2,73:1), texto
+ * de ajuda do painel (#888, 3,54:1), item ativo da barra React (#daceff sobre
+ * #7047eb, 3,76:1), aviso azul do Storefront (#fff sobre #3d9cd2, 3,05:1),
+ * preço riscado do catálogo (o `del { opacity: .65 }` do Storefront leva o
+ * cinza a 2,52:1) e o `code` do Bootstrap (4,19:1). Os tons novos ficam na
+ * mesma família de cor, para o selo continuar dizendo a mesma coisa, e cada um
+ * está anotado com a razão medida.
+ *
+ * Os seletores repetem os do Dokan com um prefixo a mais porque o `style.css`
+ * dele carrega depois de parte das folhas do tema: empate de especificidade
+ * não é garantia de vitória aqui.
+ * ----------------------------------------------------------------------- */
+body .dokan-label-default { background-color: #666666; }          /* 5,74:1 */
+body .dokan-label-primary { background-color: #2f6ea5; }          /* 5,39:1 */
+body .dokan-label-success,
+body .dokan-success { background-color: #1a7f44; }               /* 5,04:1 */
+body .dokan-label-danger,
+body .dokan-danger { background-color: #c62828; }                /* 5,62:1 */
+
+/* No amarelo, escurecer o fundo até o branco passar o deixaria marrom e o
+   selo de "pendente" deixaria de parecer aviso: troca-se o texto. */
+body .dokan-label-warning,
+body .dokan-warning { color: #1a1a1a; }                           /* 10,43:1 */
+
+body .dokan-product-listing .dokan-product-listing-area table.product-listing-table mark.instock { color: #2e7d12; } /* 5,0:1 */
+body .dokan-product-listing .dokan-product-listing-area del .amount { color: #b23c26; } /* 5,69:1 */
+body .dokan-product-listing .dokan-product-listing-area ins .amount { color: #3a7a22; } /* 5,09:1 */
+
+body.dokan-dashboard .dokan-dashboard-content .dokan-page-help,
+body .dokan-dashboard .dokan-dashboard-content .dokan-page-help { color: #636363; } /* 6,01:1 */
+
+/* O `& a` do Dokan pinta o texto do menu com `!important`, e vence o branco
+   que ele mesmo declara para `.active`: só outro `!important` repõe. */
+.dokan-layout .dokan-frontend-sidebar a[data-active="true"],
+.dokan-layout .dokan-frontend-sidebar a[data-active="true"] * { color: #ffffff !important; } /* 5,54:1 */
+
+/* "Excluir nota" se distinguia do texto da nota só pela cor (1.4.1). */
+body .dokan-orders-content ul.order_notes a.delete_note {
+  color: #b23c26;
+  text-decoration: underline;
+}
+
+.woocommerce-info,
+.woocommerce-noreviews,
+p.no-comments { background-color: #1d6fa5; }                     /* 5,43:1 */
+
+/* Opacidade sobre cinza é contraste que a cascata não mostra: zera-se a
+   opacidade e o tom vai direto na cor. */
+body del,
+body .price del,
+body.woocommerce ul.products li.product .price del,
+body .woocommerce ul.products li.product .price del,
+body.woocommerce div.product p.price del,
+body.woocommerce div.product span.price del { opacity: 1; color: #6b6b6b; } /* 5,33:1 */
+body del .amount,
+body del .woocommerce-Price-amount { color: inherit; }
+
+body code { color: #b02a6b; }                                     /* 5,77:1 */
+
+/* O botão verde do Dokan declara a cor com `!important`; "Conceder acesso",
+   no detalhe do pedido, media 2,91:1. */
+body .dokan-btn-success { background-color: #1a7f44 !important; border-color: #146536 !important; } /* 5,04:1 */
+body .dokan-btn-success:hover,
+body .dokan-btn-success:focus,
+body .dokan-btn-success:active { background-color: #146536 !important; border-color: #0f4f2a !important; }
+
+/* Notas do pedido: o cinza do corpo (#717171) sobre o balão #efefef dava 4,24:1. */
+body .dokan-orders-content .dokan-orders-area ul.order_notes .note_content p { color: #4a4a4a; } /* 7,71:1 */
+
+/* Placeholder do select2 nos filtros do painel: #999 dava 2,84:1. */
+body .select2-container--default .select2-selection--single .select2-selection__placeholder,
+body .select2-container--default .select2-search__field::placeholder { color: #6b6b6b; } /* 5,33:1 */
+
+/* Cabeçalho das configurações da loja: o "Visitar loja" saiu de dentro do
+   `<h1>` (override `dokan/settings/header.php`) e fica ao lado dele, na
+   linha de base, como o `<small>` original. */
+.rc-configuracoes__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.rc-configuracoes__cabecalho .entry-title {
+  margin-bottom: 0;
+}
+
+.rc-configuracoes__visitar {
+  font-size: var(--rc-fonte-sm);
+}
+
+/* Preço com desconto, no cadastro de produto do painel da loja.
+   `rotulos-de-produtos.js` tira "Agendar" e "Cancelar" de dentro do `<label>`
+   (o nome do campo saía "Preço com desconto Agendar") e os põe logo depois
+   dele. Sem isto o `<label>` em bloco empurra o link para uma linha própria e o
+   campo desce, desalinhado do Preço ao lado. O Dokan põe o `display: block`
+   com `.dokan-new-product-area .content-half-part.sale-price label.form-label`
+   (0,4,1): o seletor daqui repete a cadeia e acrescenta o `for` para vencer. */
+.dokan-new-product-area .content-half-part.sale-price > label.form-label[for="_sale_price"] {
+	display: inline-block;
+	margin-right: 0.5rem;
+}
+
+/* Contorno dos campos que não são autorais (WCAG 1.4.11).
+   A auditoria de dezembro de 2026 mediu, contra o fundo, de 1,06:1 a 1,27:1 nos
+   campos de login, checkout, catálogo e painel da loja: o Storefront pinta
+   `input` e `textarea` de #f2f2f2 **sem borda**, o Dokan usa #EDEDED no
+   `.dokan-form-control` e o Select2, #aaa (2,32:1). Quem tem baixa visão via uma
+   faixa cinza, sem saber onde o campo começa.
+
+   A especificidade é (0,1,2) de propósito: vence o (0,1,1) do Storefront e o
+   (0,1,0) do Dokan e do Tailwind, e **perde** para as regras de foco deles,
+   (0,2,0), e para toda regra autoral com classe — o foco continua mudando a cor
+   da borda, e quem desenhou o próprio campo continua mandando nele. As
+   exclusões ficam em `:where()` para não somar especificidade: o campo de busca
+   do Select2 já está dentro de uma caixa com contorno, e os campos da barra de
+   administração e do TinyMCE não são da interface da loja.
+
+   Rádios e caixas de seleção nativos ficam de fora: o critério isenta o
+   controle que o navegador desenha.
+
+   A segunda regra cobre quem desenha a caixa fora do campo: o Select2, a
+   escolha de categoria do Dokan (uma `<div>` que abre o modal) e a moldura do
+   editor de descrição, que vem do CSS do núcleo em #dcdcde. Só a cor: a
+   largura e o estilo já são deles. A categoria repete a cadeia do Dokan, que
+   tem (0,2,0) e venceria um `body .classe`. */
+body :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="search"], input[type="number"], input[type="tel"], input[type="date"], textarea, select):where(:not(.select2-search__field, #wpadminbar *, .mce-container *)) {
+  border: 1px solid var(--rc-borda-campo);
+}
+
+body .select2-container--default .select2-selection,
+body .dokan-select-product-category-container .dokan-select-product-category,
+body .wp-editor-container {
+  border-color: var(--rc-borda-campo);
 }

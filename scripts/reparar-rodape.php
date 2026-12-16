@@ -114,6 +114,31 @@ function reconectar_completar_lista_do_rodape( $conteudo, $itens ) {
 	return array( substr_replace( $conteudo, $novos, $fecha, 0 ), $total );
 }
 
+/**
+ * Retira de um HTML de lista os itens que apontam para caminhos mortos.
+ *
+ * Só sai o `<li>` cujo único conteúdo é o link para o caminho, e o caminho é
+ * casado seguido de aspa, como em `reconectar_completar_lista_do_rodape()`.
+ * Também aceita o link com host absoluto que tenha sobrado de antes da
+ * normalização das URLs. Um item que o administrador reescreveu com mais texto
+ * em volta não casa e fica: o reparo não decide pelo que alguém escreveu.
+ *
+ * @param string   $conteudo HTML atual do widget.
+ * @param string[] $caminhos Caminhos a retirar, com barras nas pontas.
+ * @return array {string HTML resultante, int quantidade retirada}.
+ */
+function reconectar_retirar_links_mortos_do_rodape( $conteudo, $caminhos ) {
+	$total = 0;
+
+	foreach ( $caminhos as $caminho ) {
+		$padrao   = '#<li>\s*<a href="(?:https?://[^"/]+)?' . preg_quote( $caminho, '#' ) . '"[^>]*>[^<]*</a>\s*</li>#';
+		$conteudo = preg_replace( $padrao, '', $conteudo, -1, $quantos );
+		$total   += (int) $quantos;
+	}
+
+	return array( $conteudo, $total );
+}
+
 /*
  * O widget de cada coluna é encontrado pela sidebar, e não pelo índice da opção:
  * `widget_custom_html` guarda todos os widgets de HTML da instalação juntos, e o
@@ -128,16 +153,34 @@ $colunas = array(
 		reconectar_caminho_por_slug_do_rodape( 'transparencia' )                => 'Transparência',
 	),
 	'reconectar-rodape-3' => array(
-		reconectar_caminho_por_slug_do_rodape( 'vendor-onboarding' )            => 'Quero vender',
 		reconectar_caminho_por_slug_do_rodape( 'dashboard' )                    => 'Painel da loja',
 		reconectar_caminho_de_pagina_do_rodape( wc_get_page_id( 'myaccount' ) ) => 'Minha conta',
 		reconectar_caminho_por_slug_do_rodape( 'my-orders' )                    => 'Meus pedidos',
 	),
 );
 
+/*
+ * Caminhos que saem do rodapé: o reparo também é subtrativo, mas só para o que
+ * se sabe morto. "Quero vender" levava a `/vendor-onboarding/`, que o
+ * `provision.sh` passa para rascunho porque o autocadastro de loja está fechado
+ * (ver `Reconectar_Cadastro_De_Lojas`). As instalações provisionadas antes disso
+ * guardaram o link no widget, e a guarda da coluna preenchida nunca mais o
+ * tirou: o rodapé de todas as páginas oferecia um 404 a quem queria abrir uma
+ * loja — achado na auditoria de acessibilidade de dezembro de 2026.
+ *
+ * A remoção só acontece se a página não estiver publicada: se um dia o
+ * autocadastro reabrir e ela voltar ao ar, o link do administrador fica.
+ */
+$mortos = array();
+
+if ( '' === reconectar_caminho_por_slug_do_rodape( 'vendor-onboarding' ) ) {
+	$mortos[] = '/vendor-onboarding/';
+}
+
 $widgets   = get_option( 'widget_custom_html' );
 $atribuidos = wp_get_sidebars_widgets();
 $inseridos = 0;
+$retirados = 0;
 
 if ( is_array( $widgets ) ) {
 	$alterou = false;
@@ -168,6 +211,17 @@ if ( is_array( $widgets ) ) {
 				$alterou                       = true;
 				$inseridos                    += $total;
 			}
+
+			list( $conteudo, $total ) = reconectar_retirar_links_mortos_do_rodape(
+				$widgets[ $indice ]['content'],
+				$mortos
+			);
+
+			if ( $total > 0 ) {
+				$widgets[ $indice ]['content'] = $conteudo;
+				$alterou                       = true;
+				$retirados                    += $total;
+			}
 		}
 	}
 
@@ -178,4 +232,7 @@ if ( is_array( $widgets ) ) {
 
 WP_CLI::log(
 	sprintf( 'Rodapé: %d link(s) acrescentado(s) às colunas já preenchidas.', $inseridos )
+);
+WP_CLI::log(
+	sprintf( 'Rodapé: %d link(s) para página fora do ar retirado(s).', $retirados )
 );

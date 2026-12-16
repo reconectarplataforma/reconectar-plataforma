@@ -148,13 +148,13 @@ class Reconectar_Pagamento_Direto {
 			'reconectar-pagamento',
 			RECONECTAR_CORE_URL . 'assets/css/pagamento.css',
 			array(),
-			'0.6.0'
+			'0.7.0'
 		);
 		wp_enqueue_script(
 			'reconectar-pagamento',
 			RECONECTAR_CORE_URL . 'assets/js/pagamento.js',
 			array(),
-			'0.1.0',
+			'0.2.0',
 			true
 		);
 		wp_localize_script(
@@ -1037,6 +1037,14 @@ class Reconectar_Pagamento_Direto {
 			esc_attr__( 'Formas de pagamento', 'reconectar-core' )
 		);
 
+		/*
+		 * A vírgula oculta separa nome e estado na leitura. Sem ela, os dois
+		 * `<span>` em linha viram uma palavra só no leitor de tela: a auditoria
+		 * WCAG de dezembro de 2026 ouviu "Transferênciaindisponível" (1.3.1). Na
+		 * tela o estado já se separa pelo estilo, e a vírgula ali seria ruído.
+		 */
+		$separador = '<span class="screen-reader-text">, </span>';
+
 		foreach ( $abas as $aba ) {
 			$ativa = '' !== $aba['id'] && $ativo === $aba['id'];
 
@@ -1046,7 +1054,7 @@ class Reconectar_Pagamento_Direto {
 				$ativa ? ' aria-current="true"' : '',
 				$icones[ $aba['icone'] ], // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG literal desta função.
 				esc_html( $aba['nome'] ),
-				$ativa ? '' : '<span class="rc-pagamento__aba-estado">' . esc_html__( 'indisponível', 'reconectar-core' ) . '</span>'
+				$ativa ? '' : $separador . '<span class="rc-pagamento__aba-estado">' . esc_html__( 'indisponível', 'reconectar-core' ) . '</span>'
 			);
 		}
 

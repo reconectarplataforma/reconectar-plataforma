@@ -884,6 +884,91 @@ bloco pendurado em `woocommerce_email_order_details` ou em
 do da loja — que costuma ser o único que importava. O container não envia
 e-mail; para medir, capture com `pre_wp_mail` num `wp eval`.
 
+### O Tailwind da barra React apaga o contorno de foco com `!important`
+
+Os links do menu lateral do painel levam a classe `focus:!outline-none`, que o
+CSS do Dokan compila em
+`:is(.pui-root,.dokan-layout) .focus\:\!outline-none:focus { outline-style: none !important }`,
+de especificidade (0,3,0). Uma regra autoral com `outline: … !important` e
+especificidade menor ou igual perde o `outline-style`. A cor e a largura
+aparecem no computado, então a regra parece ter vencido, mas o contorno não é
+desenhado. Foi assim na auditoria de dezembro de 2026: o menu inteiro sem foco
+visível (2.4.7). A correção prefixa `.dokan-layout` à regra de
+`marketplace.css`, o que a leva a (0,3,1). Meça o `outline-style`, não a cor.
+
+### `focus()` dentro da moldura do painel é ignorado até o React montá-la
+
+Nas telas que vestem a moldura do Dokan fora do `/dashboard/` (painel de
+empresas, `/gestao/`, fórum e Comunidade, ver
+`Reconectar_Navegacao_Da_Loja::area_corrente()`), o `style.css` dele mantém o `.dokan-dashboard-content` em
+`display: none` até o layout React remontar a página. Um `focus()` chamado no
+`DOMContentLoaded`, ou num script `defer`, cai sobre um elemento sem caixa e é
+descartado sem erro nem `focusin`. O foco fica no `<body>`. O aviso pós-redirect
+do painel de empresas foi medido assim: a função rodava e o leitor de tela não
+dizia nada.
+
+Tente a cada quadro até `getClientRects().length` responder, com prazo, como em
+`focarAviso()` (`assets/js/painel-empresas.js`). O prazo existe para não roubar
+o foco de quem já começou a navegar.
+
+### As páginas do Dokan apontam para um modelo que não existe mais
+
+As páginas que o Dokan cria (`dashboard`, `my-orders` e as outras) guardam
+`_wp_page_template = templates/vendor-dashboard-full-width.php`, arquivo que
+saiu do plugin. `wp post update <id> --post_title=…` grava o título e mesmo
+assim sai com status 1 ("Modelo de página inválido"), porque o
+`wp_update_post()` revalida o meta. Num script com `set -e`, como o
+`provision.sh`, isso derruba o provisionamento depois de a mudança já estar
+feita, e a segunda execução nem chega lá.
+
+O bloco "Títulos da conta e do painel da loja" do `provision.sh` grava o título
+direto em `$wpdb->posts` e chama `clean_post_cache()`. Não "conserte" o meta:
+é o Dokan quem decide o modelo dessas páginas.
+
+### O "Excluir permanentemente" da lista de produtos apaga por GET
+
+O link é `/dashboard/products/?action=dokan-delete-product&product_id=<id>&_wpnonce=<nonce>`.
+Basta abri-lo, logado como a loja, para o produto sumir **sem lixeira**: nada
+de post, meta ou item de pedido sobra. Um script de medição que procurava o
+link de edição por `product_id=` casou com este e apagou um serviço da carga de
+demonstração em dezembro de 2026. A carga o recriou, com outro ID.
+
+Em teste automatizado, nunca abra link do painel escolhido por padrão de URL
+sem excluir `dokan-delete-product`. A edição, aliás, nem passa por
+`product_id=`: com o editor novo, o link é `/dashboard/new/#products/<id>/edit`.
+
+### O Tailwind do painel esconde o rádio autoral
+
+O `dokan-tailwind.css` carrega em toda tela com a moldura do painel — o
+`/dashboard/` e também o painel de empresas, `/gestao/`, o fórum e a Comunidade
+— e traz o reset de formulários, `[type="checkbox"], [type="radio"] { appearance: none }`,
+de especificidade (0,1,0). Um rádio autoral sem borda nem fundo próprios fica
+sem caixa nenhuma: some da tela. Foi o caso da enquete flutuante no painel de
+empresas, medido em dezembro de 2026: aparecia o texto das opções e o botão
+"Votar", sem o controle de escolha.
+
+Rádio e caixa de seleção autorais que podem aparecer nessas telas declaram
+`appearance: auto` na própria classe, como `.rc-enquete__radio` no `enquete.css`.
+
+### O `hide()` do tooltip do Dokan não remove a dica com o ponteiro em cima
+
+As dicas `.tips` do painel são o tooltip do Bootstrap 3.0.0 que o Dokan embute
+em `vendors/tooltips/tooltips.js`, e ele não escuta tecla nenhuma: a dica só
+sai quando o ponteiro sai do gatilho, o que reprova o critério 1.4.13 da WCAG.
+A correção óbvia, chamar `.tooltip( 'hide' )` no Esc, não basta. O `hide()` só
+tira a dica do documento quando `hoverState` não é `'in'`, e com o ponteiro
+ainda sobre o gatilho ele é `'in'`. A dica perde a classe `in` e fica no lugar,
+transparente mas ocupando a tela, e a medição por `offsetWidth` continua a
+achá-la.
+
+`fecharDicas()`, em `assets/js/teclado-do-painel.js`, grava
+`hoverState = 'out'` na instância (`data( 'bs.tooltip' )`) antes do `hide()`.
+
+O mesmo script cuida do seletor de categoria do cadastro de produto. Ele é um
+`<div>` que abre um modal por clique delegado no `body`, e nada ali recebia
+foco. Enter e Espaço disparam o `click` nativo, que borbulha até a delegação do
+Dokan: nenhuma lógica de escolha foi duplicada.
+
 ## PIX e QR Code
 
 ### Ida e volta em codec autoral é cega ao erro que os dois lados compartilham
